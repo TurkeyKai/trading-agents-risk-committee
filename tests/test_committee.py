@@ -2,15 +2,20 @@
 
 from __future__ import annotations
 
+import io
+import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
+import urllib.error
 
 from risk_committee import (
     AssetDossier,
     RiskPolicy,
     build_sample_dossiers,
     convene_committee,
+    generate_lm_studio_chair_summary,
     load_dossiers_csv,
     render_committee_memo_html,
     run_committee_session,
@@ -65,10 +70,48 @@ class TestTradingAgentsRiskCommittee(unittest.TestCase):
         decs = run_committee_session(build_sample_dossiers(), pol)
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "memo.html"
-            html = render_committee_memo_html(decs, pol, out)
+            html = render_committee_memo_html(decs, pol, out, chair_summary="Test Chair Memo", used_lm_studio=True)
             self.assertTrue(out.exists())
             self.assertIn("<svg", html)
             self.assertIn("VETOED", html)
+            self.assertIn("LM Studio Local AI Active", html)
+
+    def test_lm_studio_client_live_mock_and_offline_fallback(self) -> None:
+        pol = RiskPolicy(portfolio_capital=100_000.0, macro_vix=18.0)
+        decs = run_committee_session(build_sample_dossiers(), pol)
+
+        # 1. Offline fallback when LM Studio local server is unreachable
+        with patch("urllib.request.urlopen", side_effect=urllib.error.URLError("Connection refused")):
+            summary_off, live_off = generate_lm_studio_chair_summary(decs, pol, base_url="http://localhost:1234/v1")
+        self.assertFalse(live_off)
+        self.assertIn("Offline Deterministic Chair Summary", summary_off)
+
+        # 2. Live OpenAI-compatible LM Studio JSON response via mocked urlopen
+        captured: dict[str, object] = {}
+
+        class _FakeResp(io.BytesIO):
+            def __enter__(self) -> "_FakeResp":
+                return self
+
+            def __exit__(self, *args: object) -> None:
+                return None
+
+        def _fake_urlopen(req, timeout=25.0):
+            captured["url"] = req.full_url
+            captured["body"] = json.loads(req.data.decode("utf-8"))
+            payload = json.dumps({
+                "choices": [{"message": {"content": "1. Approve MFC & NVDA.\n2. Uphold MEME veto."}}]
+            }).encode("utf-8")
+            return _FakeResp(payload)
+
+        with patch("urllib.request.urlopen", side_effect=_fake_urlopen):
+            summary_live, live_ok = generate_lm_studio_chair_summary(
+                decs, pol, base_url="http://localhost:1234/v1", model="qwen2.5-7b-instruct"
+            )
+        self.assertTrue(live_ok)
+        self.assertEqual(captured["url"], "http://localhost:1234/v1/chat/completions")
+        self.assertEqual(captured["body"]["model"], "qwen2.5-7b-instruct")
+        self.assertIn("Uphold MEME veto", summary_live)
 
 
 if __name__ == "__main__":
