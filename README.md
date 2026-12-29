@@ -54,7 +54,24 @@ Asset Dossier (Valuation + Momentum + Sentiment + Risk)
 
 ---
 
-## 3. Quick Start & Python API | 快速开始与代码调用
+## 3. Connect Your Local LM Studio on Mac/PC (100% Free & Private) | 接入本地 LM Studio 步骤
+
+You can pair this deterministic Actuarial Risk Committee with any local model running in **LM Studio** (e.g., `Qwen2.5-7B-Instruct`, `Llama-3.1-8B`, `DeepSeek-R1-Distill`, or `Gemma-3`) so a local AI **Committee Chair** synthesizes the debate memo right inside your warm HTML report — with **zero API fees** and **zero data leaving your Mac**!
+
+1. **Step 1 — Start LM Studio Local Server (启动 LM Studio 本地服务)**:  
+   Open **LM Studio** → load any instruction model → open the **Developer / Local Server** tab → click **Start Server** (default OpenAI-compatible endpoint: `http://localhost:1234/v1`).
+2. **Step 2 — Run the Committee with `--lm-studio` (一键调用本地大模型生成投委会主席总结)**:
+   ```bash
+   PYTHONPATH=src python3 -m risk_committee \
+     --capital 100000 --vix 18 \
+     --lm-studio --lm-studio-url http://localhost:1234/v1 --model local-model \
+     --report docs/sample_committee_memo.html
+   ```
+   *(If LM Studio isn't running, the CLI gracefully falls back to a deterministic Chair Summary — never crashing CI or offline workflows!)*
+
+---
+
+## 4. Quick Start & Python API | 快速开始与代码调用
 
 ```bash
 # Convene 4-agent committee under calm VIX=18 & export warm editorial HTML memo
