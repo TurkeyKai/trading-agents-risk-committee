@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trading-agents-risk-committee"
+version = "0.1.0"
+description = "Zero-dependency multi-agent quantitative investment & actuarial risk committee simulator: Fundamental, Technical, Macro & Risk-Veto agents debating trades with Kelly sizing, VaR budgets & warm HTML memos."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Kai Teng (TurkeyKai)"}]
+dependencies = []
+
+[project.scripts]
+risk-committee = "risk_committee.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
