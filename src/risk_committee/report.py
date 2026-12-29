@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from html import escape
 from pathlib import Path
 from typing import Sequence
 
@@ -12,6 +13,8 @@ def render_committee_memo_html(
     decisions: Sequence[CommitteeDecision],
     policy: RiskPolicy | None = None,
     output_path: str | Path | None = None,
+    chair_summary: str | None = None,
+    used_lm_studio: bool = False,
 ) -> str:
     """Render a standalone warm editorial Investment Committee Decision Memo with SVG chart."""
     pol = policy or RiskPolicy()
@@ -70,6 +73,17 @@ def render_committee_memo_html(
             f"<br><span style='font-size:11px;color:#785a46'>{r_op.rationale}</span></td></tr>"
         )
 
+    chair_card = ""
+    if chair_summary:
+        badge_txt = "LM Studio Local AI Active" if used_lm_studio else "Deterministic Fallback (LM Studio Offline)"
+        badge_style = "background:#dcfce7;color:#166534" if used_lm_studio else "background:#fef3c7;color:#92400e"
+        chair_card = (
+            f'<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">'
+            f'<h2 style="margin:0;font-size:16px;color:#7c2d12">Committee Chair Executive Synthesis</h2>'
+            f'<span style="padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;{badge_style}">{badge_txt}</span></div>'
+            f'<div style="white-space:pre-wrap;line-height:1.6;font-size:13.5px;color:#3d2b1f">{escape(chair_summary)}</div></div>'
+        )
+
     html = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Multi-Agent Trading &amp; Actuarial Risk Committee Memo</title>
@@ -97,6 +111,7 @@ th{{color:#9a3412;font-size:11px;text-transform:uppercase;letter-spacing:.05em}}
   </div>
 </div>
 <div class="card">{svg}</div>
+{chair_card}
 <div class="card">
   <h2 style="margin:0 0 10px;font-size:16px;color:#7c2d12">Audited 4-Agent Debate Transcript &amp; Guardrail Verdicts</h2>
   <table><thead><tr><th>Asset</th><th>Fundamental (40%)</th><th>Technical (35%)</th><th>Macro/Sent (25%)</th><th>Consensus</th><th>Approved</th><th>Risk Verdict &amp; Audit Note</th></tr></thead>
