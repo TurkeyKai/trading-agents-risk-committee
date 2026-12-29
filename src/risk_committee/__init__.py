@@ -13,6 +13,12 @@ from .engine import (
     sentiment_macro_agent,
     technical_agent,
 )
+from .lm_studio import (
+    DEFAULT_LM_STUDIO_URL,
+    build_committee_prompt,
+    generate_lm_studio_chair_summary,
+    list_lm_studio_models,
+)
 from .report import render_committee_memo_html
 
 __all__ = [
@@ -20,6 +26,7 @@ __all__ = [
     "RiskPolicy",
     "AgentOpinion",
     "CommitteeDecision",
+    "DEFAULT_LM_STUDIO_URL",
     "fundamental_agent",
     "technical_agent",
     "sentiment_macro_agent",
@@ -27,5 +34,8 @@ __all__ = [
     "build_sample_dossiers",
     "load_dossiers_csv",
     "run_committee_session",
+    "list_lm_studio_models",
+    "build_committee_prompt",
+    "generate_lm_studio_chair_summary",
     "render_committee_memo_html",
 ]
